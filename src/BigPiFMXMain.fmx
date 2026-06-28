@@ -25,9 +25,9 @@ object BigPiGui: TBigPiGui
     Margins.Top = 2.000000000000000000
     Margins.Bottom = 2.000000000000000000
     Position.X = 10.000000000000000000
-    Position.Y = 559.333312988281300000
+    Position.Y = 559.000000000000000000
     Size.Width = 356.000000000000000000
-    Size.Height = 12.666687011718750000
+    Size.Height = 13.000000000000000000
     Size.PlatformDefault = False
     TextSettings.Font.Size = 10.000000000000000000
     TextSettings.HorzAlign = Center
@@ -44,28 +44,6 @@ object BigPiGui: TBigPiGui
     Size.Height = 63.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
-    object Label1: TLabel
-      Align = Top
-      HitTest = True
-      Position.Y = 24.000000000000000000
-      Size.Width = 356.000000000000000000
-      Size.Height = 31.000000000000000000
-      Size.PlatformDefault = False
-      TextSettings.Trimming = None
-      Text = 'Digits of Pi'
-      TabOrder = 0
-      OnClick = Label1Click
-      object labelCount: TLabel
-        Align = Right
-        Position.X = 274.000000000000000000
-        Size.Width = 82.000000000000000000
-        Size.Height = 31.000000000000000000
-        Size.PlatformDefault = False
-        TextSettings.HorzAlign = Trailing
-        TextSettings.Trimming = None
-        TabOrder = 3
-      end
-    end
     object delayTrackBar: TTrackBar
       Align = Top
       CanParentFocus = True
@@ -74,7 +52,7 @@ object BigPiGui: TBigPiGui
       Size.Width = 356.000000000000000000
       Size.Height = 24.000000000000000000
       Size.PlatformDefault = False
-      TabOrder = 2
+      TabOrder = 1
       Value = 50.000000000000000000
       OnChange = delayTrackBarChange
       object delayLabel: TLabel
@@ -91,11 +69,64 @@ object BigPiGui: TBigPiGui
         TabOrder = 70
       end
     end
+    object Layout3: TLayout
+      Align = Top
+      Position.Y = 24.000000000000000000
+      Size.Width = 356.000000000000000000
+      Size.Height = 31.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 2
+      object Label1: TLabel
+        Align = Client
+        HitTest = True
+        Margins.Left = 10.000000000000000000
+        Size.Width = 302.000000000000000000
+        Size.Height = 31.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Trimming = None
+        Text = 'Digits'
+        TabOrder = 0
+        OnClick = Label1Click
+        object labelCount: TLabel
+          Align = Right
+          Margins.Right = 3.000000000000000000
+          Position.X = 217.000000000000000000
+          Size.Width = 82.000000000000000000
+          Size.Height = 31.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.HorzAlign = Trailing
+          TextSettings.Trimming = None
+          Text = '0'
+          TabOrder = 3
+        end
+      end
+      object swPiTau: TSwitch
+        Align = Left
+        IsChecked = False
+        Size.Width = 44.000000000000000000
+        Size.Height = 31.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 1
+        OnSwitch = swPiTauSwitch
+        object lblPiTau: TLabel
+          Align = Client
+          StyledSettings = [Family, Style]
+          Margins.Bottom = 3.000000000000000000
+          Size.Width = 44.000000000000000000
+          Size.Height = 28.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Font.Size = 18.000000000000000000
+          TextSettings.HorzAlign = Center
+          Text = #960
+          TabOrder = 0
+        end
+      end
+    end
   end
   object Layout2: TLayout
     Align = Client
     Size.Width = 356.000000000000000000
-    Size.Height = 484.333312988281300000
+    Size.Height = 484.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 3
     object piMemo: TMemo
@@ -105,25 +136,25 @@ object BigPiGui: TBigPiGui
       TextSettings.WordWrap = True
       Align = Client
       Size.Width = 356.000000000000000000
-      Size.Height = 484.333312988281300000
+      Size.Height = 484.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 1
       Viewport.Width = 350.000000000000000000
-      Viewport.Height = 478.300000000000000000
+      Viewport.Height = 478.000000000000000000
     end
     object ScaledLayout1: TScaledLayout
       Align = Fit
       Opacity = 0.500000000000000000
-      OriginalWidth = 344.081665039062500000
-      OriginalHeight = 484.333312988281300000
-      Size.Width = 344.081665039062500000
-      Size.Height = 484.333312988281300000
+      OriginalWidth = 343.844848632812500000
+      OriginalHeight = 484.000000000000000000
+      Size.Width = 343.844848632812500000
+      Size.Height = 484.000000000000000000
       Size.PlatformDefault = False
       object labelDigit: TLabel
         Align = Client
         StyledSettings = [Family, FontColor]
-        Size.Width = 344.081665039062500000
-        Size.Height = 484.333312988281300000
+        Size.Width = 343.844848632812500000
+        Size.Height = 484.000000000000000000
         Size.PlatformDefault = False
         TextSettings.Font.Size = 490.000000000000000000
         TextSettings.Font.StyleExt = {00070000000000000004000000}
@@ -13142,7 +13173,7 @@ object BigPiGui: TBigPiGui
     Position.X = 10.000000000000000000
     Position.Y = 542.666625976562500000
     Size.Width = 356.000000000000000000
-    Size.Height = 12.666666984558110000
+    Size.Height = 13.000000000000000000
     Size.PlatformDefault = False
     TextSettings.Font.Size = 10.000000000000000000
     TextSettings.HorzAlign = Center

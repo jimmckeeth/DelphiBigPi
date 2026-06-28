@@ -38,6 +38,9 @@ type
     labelDigit: TLabel;
     UpdateTimer: TTimer;
     debugLabel: TLabel;
+    Layout3: TLayout;
+    swPiTau: TSwitch;
+    lblPiTau: TLabel;
     procedure FormShow(Sender: TObject);
     function GetDelay: Double;
     procedure delayTrackBarChange(Sender: TObject);
@@ -46,6 +49,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure UpdateTimerTimer(Sender: TObject);
     procedure Label1Click(Sender: TObject);
+    procedure swPiTauSwitch(Sender: TObject);
   private
     { Private declarations }
     background: TThread;
@@ -130,6 +134,14 @@ end;
 procedure TBigPiGui.Label1Click(Sender: TObject);
 begin
   UpdateTimer.Enabled := True;
+end;
+
+procedure TBigPiGui.swPiTauSwitch(Sender: TObject);
+begin
+  if swPiTau.IsChecked then
+    lblPiTau.Text := 'τ'
+  else
+    lblPiTau.Text := 'π';
 end;
 
 procedure TBigPiGui.UpdateTimerTimer(Sender: TObject);
