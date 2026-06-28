@@ -55,6 +55,10 @@ type
     background: TThread;
     lastCount: UInt64;
     fQueue: TCharacterQueue;
+    /// Starts streaming the constant currently selected by swPiTau.
+    procedure StartGeneration;
+    /// Stops the producer thread and releases the queue (safe to call repeatedly).
+    procedure StopGeneration;
   public
     { Public declarations }
   end;
@@ -67,28 +71,44 @@ implementation
 {$R *.fmx}
 
 uses
-  FMX.Text, BigPi;
+  FMX.Text, BigPi, BigPi.BBP;
 
 procedure TBigPiGui.FormCreate(Sender: TObject);
 begin
   lastCount := 0;
   labelDigit.Text := '';
-  fQueue := TCharacterQueue.Create(10000);
 end;
 
 procedure TBigPiGui.FormDestroy(Sender: TObject);
 begin
-  fQueue.Shutdown;        // unblocks EnqueueBatch if the producer is waiting
-  background.Terminate;
-  background.WaitFor;     // ensure thread has fully exited before freeing queue
-  FreeAndNil(background);
-  fQueue.Free;
+  StopGeneration;
 end;
 
 procedure TBigPiGui.FormShow(Sender: TObject);
 begin
   captionLabel.Text := Caption;
   captionLabel.Visible := True;
+
+  swPiTauSwitch(nil); // sync the π/τ label to the switch's initial state
+  StartGeneration;
+end;
+
+procedure TBigPiGui.StartGeneration;
+begin
+  // Choose the constant from the switch: checked = Tau, unchecked = Pi.
+  var Constant: TCircleConstant;
+  if swPiTau.IsChecked then
+    Constant := TCircleConstant.Tau
+  else
+    Constant := TCircleConstant.Pi;
+
+  // Reset the display for a fresh run.
+  lastCount := 0;
+  piMemo.Text := '';
+  labelDigit.Text := '';
+  labelCount.Text := '0';
+
+  fQueue := TCharacterQueue.Create(10000);
 
   background := TThread.CreateAnonymousThread(
     procedure begin
@@ -97,7 +117,7 @@ begin
         begin
           var FFirstChunk := True;
 
-          BBPpi(MaxInt-1, procedure(chunk: TDigits)
+          BBPpi(Constant, MaxInt-1, procedure(chunk: TDigits)
             begin
               if TThread.CheckTerminated then
                 Exit;
@@ -106,7 +126,7 @@ begin
 
               if FFirstChunk then
               begin
-                Digits := Digits.Insert(1, '.');
+                Digits := InsertDecimalPoint(Digits);
                 FFirstChunk := False;
               end;
 
@@ -119,9 +139,23 @@ begin
           ; // shutdown requested; thread exits normally
       end;
     end);
-  background.FreeOnTerminate := False; // so we can WaitFor in FormDestroy
+  background.FreeOnTerminate := False; // so we can WaitFor in StopGeneration
   background.Start;
   UpdateTimer.Enabled := True;
+end;
+
+procedure TBigPiGui.StopGeneration;
+begin
+  UpdateTimer.Enabled := False;
+  if Assigned(background) then
+  begin
+    if Assigned(fQueue) then
+      fQueue.Shutdown;     // unblocks EnqueueBatch if the producer is waiting
+    background.Terminate;
+    background.WaitFor;    // ensure thread has fully exited before freeing queue
+    FreeAndNil(background);
+  end;
+  FreeAndNil(fQueue);      // a shut-down queue cannot be reused; the next run makes a fresh one
 end;
 
 function TBigPiGui.GetDelay: Double;
@@ -142,12 +176,24 @@ begin
     lblPiTau.Text := 'τ'
   else
     lblPiTau.Text := 'π';
+
+  // Restart with the newly selected constant once generation is running. During
+  // FormShow this is called with the producer not yet started (background = nil),
+  // so it only syncs the label; StartGeneration follows.
+  if Assigned(background) then
+  begin
+    StopGeneration;
+    StartGeneration;
+  end;
 end;
 
 procedure TBigPiGui.UpdateTimerTimer(Sender: TObject);
 var
   digit: Char;
 begin
+  if not Assigned(fQueue) then
+    Exit; // queue is being (re)created during a Pi/Tau switch
+
   if FQueue.Count > 0 then
   begin
     UpdateTimer.Enabled := False;

@@ -91,7 +91,11 @@
         <DCCReference Include="BBPpiTests.pas"/>
         <DCCReference Include="BigPiHashTestCaseProvider.pas"/>
         <DCCReference Include="BigPiTestsCommon.pas"/>
-        <DCCReference Include="..\BigPi.pas"/>
+        <DCCReference Include="BigPiDiagnosticsTests.pas"/>
+        <DCCReference Include="..\src\BigPi.pas"/>
+        <DCCReference Include="..\src\BigPi.BBP.pas"/>
+        <DCCReference Include="..\src\BigPi.Chudnovsky.pas"/>
+        <DCCReference Include="..\src\BigPi.Diagnostics.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

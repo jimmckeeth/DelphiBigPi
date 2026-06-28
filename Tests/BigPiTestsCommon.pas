@@ -1,4 +1,4 @@
-﻿{===============================================
+{===============================================
 
  Delphi Big Pi — Computing Pi in Delphi
  https://github.com/jimmckeeth/DelphiPi
@@ -16,6 +16,12 @@ interface
 
 const
   TestDataFolder = '..\..\..\Tests\TestData\';
+  /// Trusted reference digits of Pi (3.14159…).
+  PiReferenceFile = 'pi-100k.txt';
+  /// Trusted reference digits of Tau (6.28318…), derived as exactly 2 × Pi from
+  /// PiReferenceFile. The final digit may differ by one from true Tau (doubling a
+  /// truncated value); all tested digit counts are well within the exact range.
+  TauReferenceFile = 'tau-100k.txt';
 
 implementation
 

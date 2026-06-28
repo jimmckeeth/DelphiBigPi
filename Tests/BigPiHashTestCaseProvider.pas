@@ -12,6 +12,8 @@
 ================================================}
 unit BigPiHashTestCaseProvider;
 
+{$I TestConfig.inc}
+
 interface
 
 uses
@@ -74,9 +76,14 @@ constructor TPiHashProvider.Create;
 begin
   inherited;
   fHashes := TList<TPiHash>.Create;
-  // This will only run the quicker tests
+{$IFDEF MINIMALTESTS}
+  // Minimal: only the smallest case (100 digits) for a fast build/test loop.
+  fHashes.Add(CPiHashes[0]);
+{$ELSE}
+  // This will only run the quicker tests (the first half of the table).
   for var i := 0 to Pred(Length(CPiHashes) div 2) do
     fHashes.Add(CPiHashes[i]);
+{$ENDIF}
 end;
 
 destructor TPiHashProvider.Destroy;

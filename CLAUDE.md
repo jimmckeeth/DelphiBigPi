@@ -56,26 +56,37 @@ are built with the RAD Studio IDE or `msbuild` against the `.dproj` files.
 The computation is fully decoupled from presentation, which is what makes the same
 core testable from a console, an FMX GUI, and the DUnitX suite.
 
-### Core algorithms — `src/BigPi.pas`
+### Core algorithms — split units
 
-Two pure functions plus a helper; this is the only file the algorithms live in:
+The library is split so each algorithm is self-contained and independently testable:
 
-- `BBPpi(Places, CallBack)` — Bailey–Borwein–Plouffe **spigot** algorithm. Returns
-  a `BigInteger` whose decimal string is the digits of Pi (the caller inserts the
-  decimal point with `.ToString.Insert(1, '.')`). The optional `TChunkCallBack` is
-  invoked with `TDigits` (`array of Byte`) buffers of `CallBackChunkSize` (64) as
-  digits are produced — this is the streaming hook every UI uses. A final partial
-  buffer is flushed at the end.
-- `Chudnovsky(Places)` — rapidly converging series returning a `BigDecimal`. It
-  computes with `Places + 6` internal precision and `rmFloor` rounding, iterating
-  until the running sum stops changing, then rounds back to `Places`.
-- `DigitsToString(TDigits)` — converts a digit-byte buffer to its string form.
+- `src/BigPi.pas` — **shared** unit only (no algorithm logic): `TCircleConstant =
+  (Pi, Tau)` (scoped enum), `ScaleOf` (Pi=1, Tau=2), `TDigits`, `TChunkCallBack`,
+  `CallBackChunkSize`, `DigitsToString`, `InsertDecimalPoint`.
+- `src/BigPi.BBP.pas` — `BBPpi(AConstant, Places, CallBack)` Bailey–Borwein–Plouffe
+  **spigot**. Returns a `BigInteger` of digits (no point). The `TChunkCallBack` is
+  invoked with `TDigits` buffers of `CallBackChunkSize` (64) as digits are produced
+  — the streaming hook every UI uses. A `Pi`-defaulting overload preserves the
+  original signature.
+- `src/BigPi.Chudnovsky.pas` — `Chudnovsky(AConstant, Places)` series returning a
+  `BigDecimal`; `Places + 6` internal precision, `rmFloor`, iterate until the sum
+  stabilizes, round to `Places`. `Pi`-defaulting overload provided.
+- `src/BigPi.Diagnostics.pas` — UI-agnostic tooling (timing, BBP-vs-Chudnovsky
+  comparison, hash-table generation) that **returns data** rather than printing.
 
-Reference correctness is asserted two ways in tests: against `pi-100k.txt`
-(`Check1000Digits`) and against precomputed MD5 hashes per digit count
-(`BigPiHashTestCaseProvider.pas`). When changing algorithm behavior, those hashes
-and the reference file are the source of truth — do not regenerate hashes from the
-implementation's own output.
+**Tau is computed directly**, not by doubling a finished Pi result: the series seeds
+its running sum with `3 * ScaleOf` (3→Pi, 6→Tau); the spigot folds the scale into
+its output transform (initial `q := scale`, `n := 3*scale`, and the term-generation
+constant `+2` becomes `+2*scale`). At `scale = 1` both are byte-identical to the
+original Pi code.
+
+Reference correctness is asserted against `pi-100k.txt` / `tau-100k.txt`
+(`CheckPiDigits`/`CheckTauDigits`) and precomputed Pi MD5 hashes
+(`BigPiHashTestCaseProvider.pas`). `tau-100k.txt` is exactly `2 ×` the Pi reference.
+When changing algorithm behavior, those references are the source of truth — do not
+regenerate hashes from the implementation's own output. Define `MINIMALTESTS` in
+`Tests/TestConfig.inc` to shrink digit counts for a fast dev loop (comment it out for
+full coverage).
 
 ### Streaming to the UI — producer/consumer
 
