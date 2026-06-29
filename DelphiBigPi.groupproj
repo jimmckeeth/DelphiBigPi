@@ -15,6 +15,9 @@
         <Projects Include="src\BigPiFMX.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="src\VisiblePiFMX.dproj">
+            <Dependencies/>
+        </Projects>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Default.Personality.12</Borland.Personality>
@@ -59,14 +62,23 @@
     <Target Name="BigPiFMX:Make">
         <MSBuild Projects="src\BigPiFMX.dproj" Targets="Make"/>
     </Target>
+    <Target Name="VisiblePiFMX">
+        <MSBuild Projects="src\VisiblePiFMX.dproj"/>
+    </Target>
+    <Target Name="VisiblePiFMX:Clean">
+        <MSBuild Projects="src\VisiblePiFMX.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="VisiblePiFMX:Make">
+        <MSBuild Projects="src\VisiblePiFMX.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Build">
-        <CallTarget Targets="BigNumbers;BigPiTests;BigPiConsole;BigPiFMX"/>
+        <CallTarget Targets="BigNumbers;BigPiTests;BigPiConsole;BigPiFMX;VisiblePiFMX"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="BigNumbers:Clean;BigPiTests:Clean;BigPiConsole:Clean;BigPiFMX:Clean"/>
+        <CallTarget Targets="BigNumbers:Clean;BigPiTests:Clean;BigPiConsole:Clean;BigPiFMX:Clean;VisiblePiFMX:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="BigNumbers:Make;BigPiTests:Make;BigPiConsole:Make;BigPiFMX:Make"/>
+        <CallTarget Targets="BigNumbers:Make;BigPiTests:Make;BigPiConsole:Make;BigPiFMX:Make;VisiblePiFMX:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

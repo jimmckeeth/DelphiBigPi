@@ -1,0 +1,219 @@
+object Form38: TForm38
+  Left = 0
+  Top = 0
+  Caption = 'Form38'
+  ClientHeight = 480
+  ClientWidth = 640
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  DesignerMasterStyle = 0
+  object TabControl1: TTabControl
+    Align = Client
+    Size.Width = 640.000000000000000000
+    Size.Height = 480.000000000000000000
+    Size.PlatformDefault = False
+    TabIndex = 0
+    TabOrder = 1
+    TabPosition = PlatformDefault
+    Sizes = (
+      640s
+      454s
+      640s
+      454s)
+    object tabChudnovsky: TTabItem
+      CustomIcon = <
+        item
+        end>
+      IsSelected = True
+      Size.Width = 85.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = ''
+      TabOrder = 0
+      Text = 'Chudnovsky'
+      ExplicitSize.cx = 85.000000000000000000
+      ExplicitSize.cy = 26.000000000000000000
+      object TrackBar1: TTrackBar
+        Align = Bottom
+        CanParentFocus = True
+        Orientation = Horizontal
+        Position.Y = 435.000000000000000000
+        Size.Width = 640.000000000000000000
+        Size.Height = 19.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 0
+        OnChange = TrackBar1Change
+      end
+      object Layout1: TLayout
+        Align = Top
+        Size.Width = 640.000000000000000000
+        Size.Height = 42.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 1
+      end
+      object gridChudnovsky: TStringGrid
+        Align = Left
+        CanFocus = True
+        ClipChildren = True
+        Position.Y = 42.000000000000000000
+        Size.Width = 200.000000000000000000
+        Size.Height = 393.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 2
+        OnSelChanged = gridChudnovskySelChanged
+        Viewport.Width = 180.000000000000000000
+        Viewport.Height = 368.000000000000000000
+        object colIteration: TStringColumn
+          HeaderSettings.TextSettings.WordWrap = False
+        end
+      end
+      object Layout2: TLayout
+        Align = Client
+        Size.Width = 423.000000000000000000
+        Size.Height = 393.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 3
+        object Label1: TLabel
+          Align = Top
+          Size.Width = 423.000000000000000000
+          Size.Height = 17.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Sum'
+          TabOrder = 4
+        end
+        object memSum: TMemo
+          Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+          DataDetectorTypes = []
+          ShowScrollBars = False
+          StyledSettings = [Style, FontColor]
+          TextSettings.Font.Family = 'Cascadia Code'
+          TextSettings.Font.Size = 10.000000000000000000
+          TextSettings.WordWrap = True
+          Align = Top
+          Position.Y = 17.000000000000000000
+          Size.Width = 423.000000000000000000
+          Size.Height = 96.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 5
+          Viewport.Width = 419.000000000000000000
+          Viewport.Height = 92.000000000000000000
+        end
+        object Label2: TLabel
+          Align = Top
+          Position.Y = 113.000000000000000000
+          Size.Width = 423.000000000000000000
+          Size.Height = 17.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'Last Sum'
+          TabOrder = 2
+        end
+        object memLastSum: TMemo
+          Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+          DataDetectorTypes = []
+          ShowScrollBars = False
+          StyledSettings = [Style, FontColor]
+          TextSettings.Font.Family = 'Cascadia Code'
+          TextSettings.Font.Size = 10.000000000000000000
+          TextSettings.WordWrap = True
+          Align = Top
+          Position.Y = 130.000000000000000000
+          Size.Width = 423.000000000000000000
+          Size.Height = 96.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 3
+          Viewport.Width = 419.000000000000000000
+          Viewport.Height = 92.000000000000000000
+        end
+        object Label3: TLabel
+          Align = Top
+          Position.Y = 226.000000000000000000
+          Size.Width = 423.000000000000000000
+          Size.Height = 17.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'T'
+          TabOrder = 0
+        end
+        object memChudT: TMemo
+          Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+          DataDetectorTypes = []
+          ShowScrollBars = False
+          StyledSettings = [Style, FontColor]
+          TextSettings.Font.Family = 'Cascadia Code'
+          TextSettings.Font.Size = 10.000000000000000000
+          TextSettings.WordWrap = True
+          Align = Top
+          Position.Y = 243.000000000000000000
+          Size.Width = 423.000000000000000000
+          Size.Height = 96.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 1
+          Viewport.Width = 419.000000000000000000
+          Viewport.Height = 92.000000000000000000
+        end
+      end
+      object Splitter1: TSplitter
+        Align = Left
+        Cursor = crHSplit
+        MinSize = 20.000000000000000000
+        Position.X = 200.000000000000000000
+        Position.Y = 42.000000000000000000
+        Size.Width = 17.000000000000000000
+        Size.Height = 393.000000000000000000
+        Size.PlatformDefault = False
+      end
+    end
+    object tabBBP: TTabItem
+      CustomIcon = <
+        item
+        end>
+      IsSelected = False
+      Size.Width = 41.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = ''
+      TabOrder = 0
+      Text = 'BBP'
+      ExplicitSize.cx = 41.000000000000000000
+      ExplicitSize.cy = 26.000000000000000000
+      object Layout3: TLayout
+        Align = Top
+        Size.Width = 640.000000000000000000
+        Size.Height = 42.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 1
+      end
+      object Layout4: TLayout
+        Align = Client
+        Size.Width = 440.000000000000000000
+        Size.Height = 393.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 3
+      end
+      object gridBBP: TStringGrid
+        Align = Left
+        CanFocus = True
+        ClipChildren = True
+        Position.Y = 42.000000000000000000
+        Size.Width = 200.000000000000000000
+        Size.Height = 393.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 2
+        Viewport.Width = 196.000000000000000000
+        Viewport.Height = 368.000000000000000000
+      end
+      object TrackBar2: TTrackBar
+        Align = Bottom
+        CanParentFocus = True
+        Orientation = Horizontal
+        Position.Y = 435.000000000000000000
+        Size.Width = 640.000000000000000000
+        Size.Height = 19.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 0
+      end
+    end
+  end
+end
