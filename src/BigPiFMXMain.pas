@@ -272,6 +272,8 @@ begin
       if (i mod CGroupSize = 0) and (i < Length(fRaw)) then
         sb.Append(' ');
     end;
+    // Trailing newline so there is always a blank line below the newest digits.
+    sb.Append(sLineBreak);
     piMemo.Text := sb.ToString;
   finally
     sb.Free;
@@ -308,7 +310,15 @@ end;
 
 procedure TBigPiGui.speedTrackBarDblClick(Sender: TObject);
 begin
-  //
+  // OnDblClick carries no position, so map the cursor into the trackbar's local
+  // space and jump to min / middle / max based on which third was tapped.
+  var LocalX := speedTrackBar.AbsoluteToLocal(ScreenToClient(Screen.MousePos)).X;
+  var Quarter := speedTrackBar.Width / 4;
+
+  if LocalX < Quarter then
+    speedTrackBar.Value := speedTrackBar.Min
+  else if LocalX > 3 * Quarter then
+    speedTrackBar.Value := speedTrackBar.Max;
 end;
 
 procedure TBigPiGui.FitFont;
