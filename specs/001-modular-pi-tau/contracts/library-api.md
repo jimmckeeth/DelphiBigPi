@@ -42,6 +42,7 @@ function BBPpi(AConstant: TCircleConstant; Places: UInt64;
 
 /// Streams the constant's digits via CallBack WITHOUT accumulating the full
 /// result — constant memory, no O(n^2) BigInteger growth. For open-ended/long runs.
+/// Places = 0 streams indefinitely (until the callback raises, e.g. on termination).
 procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
   CallBack: TChunkCallBack);
 ```

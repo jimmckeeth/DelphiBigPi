@@ -51,7 +51,8 @@ function BBPpi(AConstant: TCircleConstant; Places: UInt64;
 /// building an ever-growing BigInteger, which the result-returning overloads incur.
 /// </summary>
 /// <param name="AConstant">Pi or Tau.</param>
-/// <param name="Places">The number of digits to stream.</param>
+/// <param name="Places">The number of digits to stream, or 0 to stream
+/// indefinitely (until the callback raises, e.g. on thread termination).</param>
 /// <param name="CallBack">Required callback receiving chunks of digits as produced.</param>
 procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
   CallBack: TChunkCallBack);
@@ -77,7 +78,8 @@ begin
 
   var Scale := ScaleOf(AConstant);
 
-  var idx: NativeInt := 0;
+  var Unbounded := Places = 0; // Places = 0 => stream until the callback aborts
+  var idx: UInt64 := 0;
   var q := BigInteger.Create(Scale);     // output transform numerator, scaled
   var r := BigInteger.Zero;
   var t := BigInteger.One;
@@ -97,7 +99,6 @@ begin
 
       if Accumulate then
         Result := Result * 10 + Digit;
-      Inc(idx);
 
       if Assigned(Callback) then
       begin
@@ -111,8 +112,12 @@ begin
         end;
       end;
 
-      if idx >= places then
-        Break;
+      if not Unbounded then
+      begin
+        Inc(idx);
+        if idx >= Places then
+          Break;
+      end;
 
       var LNewR := 10 * (r - n * t);
       n := (10 * (3 * q + r)) div t - 10 * n;
@@ -158,7 +163,8 @@ end;
 procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
   CallBack: TChunkCallBack);
 begin
-  // Stream only — discard the (unaccumulated) BigInteger result.
+  // Stream only — discard the (unaccumulated) BigInteger result. Places = 0 streams
+  // indefinitely.
   RunSpigot(AConstant, Places, CallBack, False);
 end;
 

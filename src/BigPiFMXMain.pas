@@ -59,12 +59,15 @@ type
     fQueue: TCharacterQueue;
     fRaw: string;     // most-recent raw characters (digits and the single decimal point)
     fMaxChars: Integer; // retained-character cap, sized to the visible area by FitFont
+    fCaret: TCaretPosition; // end-of-content caret, for incremental appends
     /// Starts streaming the constant currently selected by swPiTau.
     procedure StartGeneration;
     /// Stops the producer thread and releases the queue (safe to call repeatedly).
     procedure StopGeneration;
     /// Appends one streamed character to the grouped, virtualized, wrapping display.
     procedure AppendDigit(AChar: Char);
+    /// Rebuilds the whole grouped display from fRaw (used after trimming the front).
+    procedure RebuildDisplay;
     /// Sizes the memo font so ~CTargetGroupsPerRow groups fill the width, and
     /// derives the retained-character cap from the visible area.
     procedure FitFont;
@@ -87,10 +90,11 @@ uses
   FMX.Text, FMX.TextLayout, System.Math, BigPi, BigPi.BBP;
 
 const
-  CQueueThreshold   = 10000; // max characters buffered between the producer and the UI
-  CGroupSize        = 5;     // characters per visual group (the decimal point counts)
-  CTargetFontSize   = 16.0;  // preferred font size; the actual size only nudges to fill the row
-  CFallbackMaxChars = 4000;  // retained-character cap until FitFont computes one from the view
+  CQueueThreshold   = 100000; // characters buffered between the producer and the UI (runway)
+  CGroupSize        = 5;      // characters per visual group (the decimal point counts)
+  CTargetFontSize   = 16.0;   // preferred font size; the actual size only nudges to fill the row
+  CFallbackMaxChars = 4000;   // retained-character cap until FitFont computes one from the view
+  CCountUpdateEvery = 25;     // refresh the digit-count label every N digits (cheaper at speed)
 
 procedure TBigPiGui.FormCreate(Sender: TObject);
 begin
@@ -124,10 +128,13 @@ begin
   else
     Constant := TCircleConstant.Pi;
 
-  // Reset the display for a fresh run.
+  // Reset the display for a fresh run: one blank line at the bottom, caret at the
+  // start of the (empty) content so appends land before that blank line.
   lastCount := 0;
-  piMemo.Text := '';
   fRaw := '';
+  piMemo.Text := sLineBreak;
+  piMemo.SelStart := 0;
+  fCaret := piMemo.CaretPosition;
   labelDigit.Text := '';
   labelCount.Text := '0';
 
@@ -140,8 +147,9 @@ begin
         begin
           var FFirstChunk := True;
 
-          // Stream-only: no growing BigInteger is built for the open-ended run.
-          BBPpiStream(Constant, MaxInt-1, procedure(chunk: TDigits)
+          // Stream-only and unbounded (0): no growing BigInteger, runs until the
+          // thread is terminated (the callback then aborts out of the spigot).
+          BBPpiStream(Constant, 0, procedure(chunk: TDigits)
             begin
               if TThread.CheckTerminated then
                 Abort; // unwind out of the spigot so the thread stops promptly
@@ -242,7 +250,9 @@ begin
 
     Inc(lastCount);
 
-    labelCount.Text := Format('%.0n  Digits ', [lastCount + 0.0]);
+    // The count label is throttled — formatting it every digit is wasteful at speed.
+    if lastCount mod CCountUpdateEvery = 0 then
+      labelCount.Text := Format('%.0n  Digits ', [lastCount + 0.0]);
     labelDigit.Text := digit;
     AppendDigit(digit);
     if debugLabel.Visible then
@@ -251,19 +261,10 @@ begin
   end;
 end;
 
-procedure TBigPiGui.AppendDigit(AChar: Char);
+procedure TBigPiGui.RebuildDisplay;
 begin
-  // Keep only the most-recent characters so the view stays bounded regardless of
-  // run length. The memo wraps the grouped text to the width, so there are no hard
-  // line breaks — the font size (FitFont) controls how many groups fit per row.
-  fRaw := fRaw + AChar;
-  if Length(fRaw) > fMaxChars then
-    // Trim whole groups from the front so the grouping phase stays stable.
-    Delete(fRaw, 1,
-      ((Length(fRaw) - fMaxChars + CGroupSize - 1) div CGroupSize) * CGroupSize);
-
-  // Render with a space every CGroupSize characters. The decimal point counts as a
-  // character, so every group is the same visual width and wrapping is uniform.
+  // Group fRaw (a space every CGroupSize chars; the decimal point counts so every
+  // group is the same width) and keep a trailing blank line below the digits.
   var sb := TStringBuilder.Create;
   try
     for var i := 1 to Length(fRaw) do
@@ -272,14 +273,37 @@ begin
       if (i mod CGroupSize = 0) and (i < Length(fRaw)) then
         sb.Append(' ');
     end;
-    // Trailing newline so there is always a blank line below the newest digits.
-    sb.Append(sLineBreak);
-    piMemo.Text := sb.ToString;
+    piMemo.Text := sb.ToString + sLineBreak;
+    piMemo.SelStart := sb.Length; // end of content, just before the blank line
+    fCaret := piMemo.CaretPosition;
   finally
     sb.Free;
   end;
+end;
 
-  piMemo.GoToTextEnd;
+procedure TBigPiGui.AppendDigit(AChar: Char);
+begin
+  fRaw := fRaw + AChar;
+
+  if Length(fRaw) > fMaxChars then
+  begin
+    // Drop the oldest (off-screen) characters and rebuild. This is infrequent, and
+    // since we scroll to the end afterwards the visible bottom does not jump.
+    Delete(fRaw, 1, Max(CGroupSize, fMaxChars div 4));
+    RebuildDisplay;
+  end
+  else
+  begin
+    // Fast path: insert just the new character (plus a separator when it completes
+    // a group) at the end of the content, without rebuilding the whole text.
+    var s: string := AChar;
+    if Length(fRaw) mod CGroupSize = 0 then
+      s := s + ' ';
+    piMemo.InsertAfter(fCaret, s, [TInsertOption.MoveCaret]);
+    fCaret := piMemo.CaretPosition; // MoveCaret left it at the end of the insertion
+  end;
+
+  piMemo.GoToTextEnd; // keep the newest digits (and the blank line) in view
 end;
 
 function TBigPiGui.MeasureWidth(const AText: string; ASize: Single): Single;
