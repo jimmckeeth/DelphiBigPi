@@ -47,6 +47,7 @@ object BigPiGui: TBigPiGui
     object speedTrackBar: TTrackBar
       Align = Top
       CanParentFocus = True
+      Max = 50.000000000000000000
       Min = 1.000000000000000000
       Orientation = Horizontal
       Size.Width = 364.000000000000000000
