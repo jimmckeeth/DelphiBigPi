@@ -120,7 +120,7 @@ begin
           BBPpi(Constant, MaxInt-1, procedure(chunk: TDigits)
             begin
               if TThread.CheckTerminated then
-                Exit;
+                Abort; // unwind out of BBPpi so the thread stops promptly
 
               var Digits := DigitsToString(Chunk);
 
@@ -135,8 +135,10 @@ begin
           );
         end;
       except
+        on EAbort do
+          ; // terminated; thread exits normally
         on EQueueShutdown do
-          ; // shutdown requested; thread exits normally
+          ; // queue shut down; thread exits normally
       end;
     end);
   background.FreeOnTerminate := False; // so we can WaitFor in StopGeneration
@@ -149,9 +151,9 @@ begin
   UpdateTimer.Enabled := False;
   if Assigned(background) then
   begin
+    background.Terminate;  // the callback's CheckTerminated will Abort out of BBPpi
     if Assigned(fQueue) then
-      fQueue.Shutdown;     // unblocks EnqueueBatch if the producer is waiting
-    background.Terminate;
+      fQueue.Shutdown;     // also wake the producer if it is parked in EnqueueBatch
     background.WaitFor;    // ensure thread has fully exited before freeing queue
     FreeAndNil(background);
   end;
