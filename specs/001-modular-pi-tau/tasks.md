@@ -129,5 +129,6 @@ skipped, and digits-per-second / time-to-N are moved to the Backlog below.
 
 ### Backlog (deferred — not part of this convergence pass)
 
-- Digits-per-second and time-to-N display in the FMX app, using `BigPi.Diagnostics.TimeComputation` and/or a stopwatch over the stream. Deferred per user direction.
+- Time-to-N display in the FMX app, using `BigPi.Diagnostics.TimeComputation` and/or a stopwatch over the stream. (The live digits-per-second readout — a rolling 5 s average with ms/tick and digits/tick — has since been implemented; time-to-N remains.)
+- Drive the FMX reveal from the cross-platform animation timer (frame-synced, ~60–120 fps) instead of `TTimer` (~50/s OS floor), for a smoother and slightly faster update cadence on all targets (Android/iOS/desktop). Throughput beyond the refresh rate still relies on batching (digits-per-tick); this is a smoothness/cadence upgrade, not a fundamental throughput change.
 - Chudnovsky callback streaming ("compute-then-reveal" mode). Explicitly skipped per user direction; recorded so the decision stays traceable. (Chudnovsky is not a spigot, so any callback feed would animate an already-computed result rather than stream live digits.)
