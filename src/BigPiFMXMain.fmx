@@ -1,7 +1,7 @@
 object BigPiGui: TBigPiGui
   Left = 0
   Top = 0
-  Caption = 'All the Digits of Pi with Delphi'
+  Caption = 'All the Digits of Pi/Tau with Delphi'
   ClientHeight = 574
   ClientWidth = 376
   Padding.Left = 10.000000000000000000
@@ -63,10 +63,16 @@ object BigPiGui: TBigPiGui
         Size.Height = 24.000000000000000000
         Size.PlatformDefault = False
         TextSettings.Font.StyleExt = {00070000000000000004000000}
+        TextSettings.FontColor = xFF888888
         TextSettings.HorzAlign = Center
         TextSettings.Trimming = None
         Text = 'Delay'
         TabOrder = 70
+        object GlowEffect1: TGlowEffect
+          Softness = 0.100000001490116100
+          GlowColor = claBlack
+          Opacity = 1.000000000000000000
+        end
       end
     end
     object Layout3: TLayout
@@ -77,28 +83,17 @@ object BigPiGui: TBigPiGui
       Size.PlatformDefault = False
       TabOrder = 2
       object Label1: TLabel
-        Align = Client
+        Align = Right
         HitTest = True
         Margins.Left = 10.000000000000000000
-        Size.Width = 302.000000000000000000
+        Position.X = 280.000000000000000000
+        Size.Width = 76.000000000000000000
         Size.Height = 31.000000000000000000
         Size.PlatformDefault = False
         TextSettings.Trimming = None
         Text = 'Digits'
         TabOrder = 0
         OnClick = Label1Click
-        object labelCount: TLabel
-          Align = Right
-          Margins.Right = 3.000000000000000000
-          Position.X = 217.000000000000000000
-          Size.Width = 82.000000000000000000
-          Size.Height = 31.000000000000000000
-          Size.PlatformDefault = False
-          TextSettings.HorzAlign = Trailing
-          TextSettings.Trimming = None
-          Text = '0'
-          TabOrder = 3
-        end
       end
       object swPiTau: TSwitch
         Align = Left
@@ -120,6 +115,19 @@ object BigPiGui: TBigPiGui
           Text = #960
           TabOrder = 0
         end
+      end
+      object labelCount: TLabel
+        Align = Right
+        AutoSize = True
+        Margins.Left = 5.000000000000000000
+        Position.X = 188.000000000000000000
+        Size.Width = 82.000000000000000000
+        Size.Height = 31.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.HorzAlign = Trailing
+        TextSettings.Trimming = None
+        Text = '0'
+        TabOrder = 3
       end
     end
   end

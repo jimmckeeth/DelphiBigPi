@@ -20,7 +20,7 @@ uses
   FMX.Dialogs, FMX.Controls.Presentation, FMX.StdCtrls, FMX.Edit,
   FMX.Memo.Types, FMX.ScrollBox, FMX.Memo, FMX.EditBox, FMX.SpinBox,
   FMX.Layouts, FMX.Objects, System.Skia, FMX.Skia,
-  ThreadedCharacterQueue;
+  ThreadedCharacterQueue, FMX.Effects;
 
 type
   TBigPiGui = class(TForm)
@@ -41,6 +41,7 @@ type
     Layout3: TLayout;
     swPiTau: TSwitch;
     lblPiTau: TLabel;
+    GlowEffect1: TGlowEffect;
     procedure FormShow(Sender: TObject);
     function GetDelay: Double;
     procedure delayTrackBarChange(Sender: TObject);
@@ -89,7 +90,6 @@ begin
   captionLabel.Text := Caption;
   captionLabel.Visible := True;
 
-  swPiTauSwitch(nil); // sync the π/τ label to the switch's initial state
   StartGeneration;
 end;
 
@@ -214,7 +214,7 @@ begin
 
     Inc(lastCount);
 
-    labelCount.Text := Format('%.0n', [lastCount + 0.0]);
+    labelCount.Text := Format('%.0n  ', [lastCount + 0.0]);
     labelDigit.Text := digit;
     piMemo.GoToTextEnd;
     piMemo.InsertAfter(piMemo.CaretPosition, digit, [TInsertOption.MoveCaret]);
