@@ -39,6 +39,11 @@ uses BigPi, Velthuis.BigIntegers;
 /// Returns the digit string as a BigInteger (no decimal point).
 function BBPpi(AConstant: TCircleConstant; Places: UInt64;
   CallBack: TChunkCallBack = nil): BigInteger;
+
+/// Streams the constant's digits via CallBack WITHOUT accumulating the full
+/// result — constant memory, no O(n^2) BigInteger growth. For open-ended/long runs.
+procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
+  CallBack: TChunkCallBack);
 ```
 
 **Contract**:
@@ -49,6 +54,10 @@ function BBPpi(AConstant: TCircleConstant; Places: UInt64;
 - Streaming is incremental for both constants; the scale is applied inside the
   spigot, never by doubling emitted digits (FR-007, research Decision 4).
 - `Length(Result.ToString) = n`.
+- `BBPpiStream(c, n, cb)` emits exactly the same digit chunks as `BBPpi(c, n, cb)`
+  but builds no BigInteger result — used by the FMX live stream for bounded memory
+  on open-ended runs (FR-007). The result-returning overloads remain for the tests
+  and diagnostics, which need `.ToString`.
 
 ## Unit `BigPi.Chudnovsky`
 

@@ -44,16 +44,20 @@ function BBPpi(Places: UInt64; CallBack: TChunkCallBack = nil): BigInteger; over
 function BBPpi(AConstant: TCircleConstant; Places: UInt64;
   CallBack: TChunkCallBack = nil): BigInteger; overload;
 
+/// <summary>
+/// Streams the digits of the selected constant through <paramref name="CallBack"/>
+/// WITHOUT accumulating the full result. Use this for open-ended / very long runs
+/// (e.g. the live UI): it runs in constant memory and avoids the O(n^2) cost of
+/// building an ever-growing BigInteger, which the result-returning overloads incur.
+/// </summary>
+/// <param name="AConstant">Pi or Tau.</param>
+/// <param name="Places">The number of digits to stream.</param>
+/// <param name="CallBack">Required callback receiving chunks of digits as produced.</param>
+procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
+  CallBack: TChunkCallBack);
+
 implementation
 
-function BBPpi(Places: UInt64; CallBack: TChunkCallBack = nil): BigInteger;
-begin
-  // Pi is the default constant; preserves the original behavior exactly.
-  Result := BBPpi(TCircleConstant.Pi, Places, CallBack);
-end;
-
-function BBPpi(AConstant: TCircleConstant; Places: UInt64;
-  CallBack: TChunkCallBack = nil): BigInteger;
 // Bailey-Borwein-Plouffe (Gibbons unbounded spigot) algorithm to calculate Pi.
 // https://en.wikipedia.org/wiki/Bailey%E2%80%93Borwein%E2%80%93Plouffe_formula
 //
@@ -62,6 +66,12 @@ function BBPpi(AConstant: TCircleConstant; Places: UInt64;
 // scaled by ScaleOf(AConstant): the leading state (q, n) and the constant term in
 // the term-generation step carry the factor, while every recurrence is otherwise
 // identical. At scale = 1 (Pi) this is byte-for-byte the original algorithm.
+//
+// `Accumulate` controls whether the digits are also folded into the BigInteger
+// Result. Callers that only want the streamed digits pass False to skip the
+// growing `Result * 10 + digit` accumulation (constant memory, no O(n^2) cost).
+function RunSpigot(AConstant: TCircleConstant; Places: UInt64;
+  CallBack: TChunkCallBack; Accumulate: Boolean): BigInteger;
 begin
   Result := 0;
 
@@ -83,12 +93,15 @@ begin
   begin
     if 4 * q + r - t < n * t then
     begin
-      Result := Result * 10 + n.AsInt64; // n is a single base-10 digit
+      var Digit := n.AsInt64; // n is a single base-10 digit
+
+      if Accumulate then
+        Result := Result * 10 + Digit;
       Inc(idx);
 
       if Assigned(Callback) then
       begin
-        buffer[bufferIdx] := n.AsInt64;
+        buffer[bufferIdx] := Digit;
         Inc(bufferIdx);
         // When the chunk fills, hand it to the callback and start a fresh chunk.
         if bufferIdx = CallbackChunkSize then
@@ -128,6 +141,25 @@ begin
     SetLength(buffer, bufferIdx);
     CallBack(buffer);
   end;
+end;
+
+function BBPpi(Places: UInt64; CallBack: TChunkCallBack = nil): BigInteger;
+begin
+  // Pi is the default constant; preserves the original behavior exactly.
+  Result := BBPpi(TCircleConstant.Pi, Places, CallBack);
+end;
+
+function BBPpi(AConstant: TCircleConstant; Places: UInt64;
+  CallBack: TChunkCallBack = nil): BigInteger;
+begin
+  Result := RunSpigot(AConstant, Places, CallBack, True);
+end;
+
+procedure BBPpiStream(AConstant: TCircleConstant; Places: UInt64;
+  CallBack: TChunkCallBack);
+begin
+  // Stream only — discard the (unaccumulated) BigInteger result.
+  RunSpigot(AConstant, Places, CallBack, False);
 end;
 
 end.

@@ -110,3 +110,24 @@ tests mandatory for all computational code.
   those are built and tested by the test project. The uncalled dev helpers were removed
   rather than relocated as thin wrappers (they had no caller).
 - **`BackgroundPi.pas`**: already deleted by the user (dead code).
+
+---
+
+## Phase 7: Convergence
+
+Appended by `/speckit-converge` from a session review of FMX-app improvements. Original
+feature scope (FR-001…FR-011, SC-001…SC-006, US1–US3, plan decisions) remains satisfied;
+these tasks extend it per user direction. Chudnovsky callback streaming is explicitly
+skipped, and digits-per-second / time-to-N are moved to the Backlog below.
+
+- [x] T028 Remove the unused `GetDelay` function (declaration + body) from `src/BigPiFMXMain.pas` per Constitution IV — dead code MUST be removed (contradicts). **[CRITICAL]**
+- [x] T029 Add a stream-only BBP path in `src/BigPi.BBP.pas` that emits digits via the callback **without** accumulating the full `BigInteger` result (constant memory; avoids the O(n²) `Result := Result * 10 + n` growth on long/endless streams), and switch the FMX producer (`StartGeneration` in `src/BigPiFMXMain.pas`) to use it. Keep the existing `BigInteger`-returning overloads for the tests/diagnostics. Per FR-007 (partial). **[HIGH]**
+- [x] T030 Virtualize the FMX digit display so long runs stay bounded — cap/window the characters retained in `piMemo` while keeping `labelCount` as the true running total, in `src/BigPiFMXMain.pas`. Per FR-007 (partial). **[MEDIUM]**
+- [x] T031 Add readability grouping to the streamed digits (e.g. spaced groups and/or periodic line breaks) in the FMX display (`src/BigPiFMXMain.pas`). Per FR-007 (partial). **[MEDIUM]**
+- [x] T032 Marshal producer-thread exceptions other than `EAbort`/`EQueueShutdown` to the UI (via `TThread.Queue`/`Synchronize`) instead of letting the thread die silently, in `src/BigPiFMXMain.pas`. Per user request (partial). **[MEDIUM]**
+- [x] T033 Replace the magic `10000` queue threshold with a named constant in `src/BigPiFMXMain.pas`. Per Constitution I (partial). **[LOW]**
+
+### Backlog (deferred — not part of this convergence pass)
+
+- Digits-per-second and time-to-N display in the FMX app, using `BigPi.Diagnostics.TimeComputation` and/or a stopwatch over the stream. Deferred per user direction.
+- Chudnovsky callback streaming ("compute-then-reveal" mode). Explicitly skipped per user direction; recorded so the decision stays traceable. (Chudnovsky is not a spigot, so any callback feed would animate an already-computed result rather than stream live digits.)

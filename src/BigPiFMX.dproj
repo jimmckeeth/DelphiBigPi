@@ -437,7 +437,6 @@
             <FormType>fmx</FormType>
         </DCCReference>
         <DCCReference Include="BigPi.pas"/>
-        <DCCReference Include="BigPi.BBP.pas"/>
         <DCCReference Include="ThreadedCharacterQueue.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
