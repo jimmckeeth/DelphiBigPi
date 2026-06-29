@@ -12,6 +12,8 @@
 ================================================}
 unit BigPiChudnovskyTests;
 
+{$I TestConfig.inc}
+
 interface
 
 uses
@@ -27,26 +29,42 @@ type
     [TestCaseProvider(TPiHashProvider)]
     procedure HashCheck(const Digits : Integer; const Hash: string);
     [Test]
-    procedure Check1000Digits;
+    procedure CheckPiDigits;
+    [Test]
+    procedure CheckTauDigits;
   end;
 
 implementation
 
-uses IOUtils, BigPi, Hash, BigPiTestsCommon;
+uses
+  IOUtils, BigPi, BigPi.Chudnovsky, Hash, BigPiTestsCommon;
+
+const
+  // Number of digits validated by the reference-file checks. Kept small while
+  // MINIMALTESTS is defined so the build/test loop stays fast (see TestConfig.inc).
+  CheckDigitCount = {$IFDEF MINIMALTESTS} 100 {$ELSE} 1000 {$ENDIF};
 
 { ChudnovskyPiTest }
 
-procedure ChudnovskyPiTest.Check1000Digits;
+procedure ChudnovskyPiTest.CheckPiDigits;
 begin
-  var calcPi := Chudnovsky(1000).ToString;
-  var readPi := TFile.ReadAllText(TPath.Combine(TestDataFolder, 'pi-100k.txt'));
+  var calcPi := Chudnovsky(CheckDigitCount).ToString;
+  var readPi := TFile.ReadAllText(TPath.Combine(TestDataFolder, PiReferenceFile));
   for var idx := 1 to Length(calcPi) do
-     Assert.AreEqual(readPi[idx], calcPi[idx], Format('Incorrect digit # %d with Chudnovsky: %s.', [idx, calcPi]));
+     Assert.AreEqual(readPi[idx], calcPi[idx], Format('Incorrect Pi digit # %d with Chudnovsky: %s.', [idx, calcPi]));
+end;
+
+procedure ChudnovskyPiTest.CheckTauDigits;
+begin
+  var calcTau := Chudnovsky(TCircleConstant.Tau, CheckDigitCount).ToString;
+  var readTau := TFile.ReadAllText(TPath.Combine(TestDataFolder, TauReferenceFile));
+  for var idx := 1 to Length(calcTau) do
+     Assert.AreEqual(readTau[idx], calcTau[idx], Format('Incorrect Tau digit # %d with Chudnovsky: %s.', [idx, calcTau]));
 end;
 
 procedure ChudnovskyPiTest.HashCheck(const Digits: Integer;  const Hash: string);
 begin
-  if digits > 5000 then 
+  if digits > 5000 then
     Exit;
 
   var pi := Chudnovsky(Digits).ToString;

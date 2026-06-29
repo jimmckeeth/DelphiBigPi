@@ -4,12 +4,24 @@
 
 ## Overview
 
-Delphi Big Pi demonstrates high-precision computation of Pi using:
+Delphi Big Pi demonstrates high-precision computation of Pi (and Tau = 2 × Pi) using:
 
 - **[BBP (Bailey–Borwein–Plouffe)](https://en.wikipedia.org/wiki/Bailey%E2%80%93Borwein%E2%80%93Plouffe_formula)** — An integer based _spigot_ algorythm that computes individual hexadecimal digits of Pi without computing preceding digits
 - **[Chudnovsky](https://en.wikipedia.org/wiki/Chudnovsky_algorithm)** — A a floating point based rapidly converging series for computing Pi to arbitrary precision
 
-Both algorithms use RudysBigNumbers for arbitrary-precision arithmetic.
+Both algorithms use RudysBigNumbers for arbitrary-precision arithmetic, and either
+constant — **Pi** or **Tau** — can be selected via `TCircleConstant`. Each constant
+is computed directly by the algorithm (Tau is not produced by doubling a finished Pi
+value).
+
+The computation library is split into focused units:
+
+| Unit                  | Responsibility                                              |
+| --------------------- | ----------------------------------------------------------- |
+| `src\BigPi`           | Shared types/helpers (`TCircleConstant`, `TDigits`, …)      |
+| `src\BigPi.BBP`       | BBP spigot algorithm (Pi/Tau)                               |
+| `src\BigPi.Chudnovsky`| Chudnovsky series algorithm (Pi/Tau)                        |
+| `src\BigPi.Diagnostics`| UI-agnostic timing, comparison, and hash-table tooling     |
 
 ## Projects
 

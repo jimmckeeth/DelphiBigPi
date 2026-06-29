@@ -18,7 +18,8 @@ uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.SyncObjs;
 
 type
-  EQueueShutdown = class(Exception);
+  // EAbort is the silent Exception
+  EQueueShutdown = class(EAbort);
 
   TCharacterQueue = class
   private

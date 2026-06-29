@@ -1,4 +1,4 @@
-﻿{===============================================
+{===============================================
 
  Delphi Big Pi — Computing Pi in Delphi
  https://github.com/jimmckeeth/DelphiPi
@@ -10,149 +10,87 @@
  https://github.com/TurboPack/RudysBigNumbers
 
 ================================================}
+
+/// <summary>
+/// Shared types and helpers for the Delphi Big Pi demo. This unit deliberately
+/// contains NO algorithm computation — the BBP spigot lives in BigPi.BBP and the
+/// Chudnovsky series lives in BigPi.Chudnovsky. Both algorithms depend on the
+/// declarations here so the front ends and tests can stay algorithm-agnostic.
+/// </summary>
 unit BigPi;
 
 interface
 
-uses
-  SysUtils, Math, Velthuis.BigDecimals, Velthuis.BigIntegers;
+// Scoped enums so members must be qualified (TCircleConstant.Pi). This avoids
+// injecting an unqualified `Pi` that would shadow System.Pi, and keeps the
+// constant names from colliding with same-named routines elsewhere.
+{$SCOPEDENUMS ON}
+
+type
+  /// <summary>
+  /// A circle constant the algorithms can produce. Tau is defined as 2 * Pi, so
+  /// the two members differ only by an integer scale factor (see <c>ScaleOf</c>).
+  /// </summary>
+  TCircleConstant = (Pi, Tau);
+
+  /// <summary>
+  /// A sequence of decimal digits (each 0..9), as produced by the BBP spigot.
+  /// </summary>
+  TDigits = array of Byte;
+
+  /// <summary>
+  /// A callback that receives chunks of computed digits as they are produced,
+  /// enabling incremental (streaming) display.
+  /// </summary>
+  TChunkCallBack = reference to procedure(Chunk: TDigits);
+
+const
+  /// <summary>Number of digits delivered per streaming callback invocation.</summary>
+  CallBackChunkSize = 64;
 
 /// <summary>
-/// A type representing an array of digits (bytes).
+/// The integer multiplier of a circle constant relative to Pi: Pi = 1, Tau = 2.
+/// Algorithms fold this factor into their own seed/transform so they compute the
+/// selected constant directly (never by doubling a finished Pi result).
 /// </summary>
-type TDigits = array of Byte;
-//const MaxUnit64 = 18_446_744_073_709_551_615;
-const CallBackChunkSize = 64;
-/// <summary>
-/// A callback type for receiving chunks of computed digits.
-/// </summary>
-type TChunkCallBack = reference to Procedure(Chunk: TDigits);
+function ScaleOf(AConstant: TCircleConstant): Integer;
 
 /// <summary>
-/// Computes the value of Pi to a specified number of decimal places using the Bailey-Borwein-Plouffe (BBP) formula. 
-/// Which is an integer based spigot algorithm that allows for the extraction of individual digits of Pi.
+/// Converts an array of digits (bytes) to its base-10 string representation.
 /// </summary>
-/// <param name="Places">The number of decimal places to compute.</param>
-/// <param name="CallBack">An optional callback function that will be called with chunks of computed digits.</param>
-/// <returns>A BigInteger representing the computed value of Pi.</returns>  
-function BBPpi(Places: UInt64; CallBack: TChunkCallBack = nil): BigInteger;
+function DigitsToString(Digits: TDigits): string;
+
 /// <summary>
-/// Computes the value of Pi to a specified number of decimal places using the Chudnovsky (floating point based) algorithm.
+/// Inserts the decimal point after the leading integer digit. Both Pi (3.14…)
+/// and Tau (6.28…) have exactly one integer digit, so the point always follows
+/// the first character.
 /// </summary>
-/// <param name="Places">The number of decimal places to compute.</param>
-/// <returns>A BigDecimal representing the computed value of Pi.</returns>
-function Chudnovsky(Places: Integer): BigDecimal;
-/// <summary>
-/// Converts an array of digits (bytes) to a string representation.
-/// </summary>
-/// <param name="digits">An array of digits (bytes).</param>
-function DigitsToString(digits: TDigits): string;
+function InsertDecimalPoint(const ADigits: string): string;
 
 implementation
 
-function BBPpi(Places: UInt64; CallBack: TChunkCallback = nil): BigInteger;
-// Bailey-Borwein-Plouffe algorithm to calculate Pi
-// https://en.wikipedia.org/wiki/Bailey%E2%80%93Borwein%E2%80%93Plouffe_formula
+uses
+  System.SysUtils;
+
+function ScaleOf(AConstant: TCircleConstant): Integer;
 begin
-  Result := 0;
-
-  var idx: NativeInt := 0;
-  var q := BigInteger.One;
-  var r := BigInteger.Zero;
-  var t := BigInteger.One;
-  var k := BigInteger.One;
-  var n := BigInteger.Create(3);
-  var l := BigInteger.Create(3);
-
-  var buffer: TDigits;
-  SetLength(buffer, CallbackChunkSize);
-  var bufferIdx: Integer := 0;
-
-  while True do
-  begin
-    if 4 * q + r - t < n * t then
-    begin
-      Result := Result * 10 + n.AsInt64; // It is just a byte
-      //result[idx] :=
-      Inc(idx);
-
-      if Assigned(Callback) then
-      begin
-        buffer[bufferIdx] := n.AsInt64;
-        Inc(bufferIdx);
-        // Check if buffer is full, then call callback and reset bufferIdx
-        if bufferIdx = CallbackChunkSize then
-        begin
-          Callback(buffer); // Call the callback with the buffer
-          bufferIdx := 0; // Reset buffer index
-        end;
-      end;
-
-      if idx >= places then 
-        Break;
-        
-      var LNewR := 10 * (r - n * t);
-      n := (10 * (3 * q + r)) div t - 10 * n;
-      q := q * 10;
-      r := LNewR;
-    end
-    else
-    begin
-      var LNewR := (2 * q + r) * l;
-      var LNewN := (q * (7 * k) + 2 + (r * l)) div (t * l);
-      q := q * k;
-      t := t * l;
-      l := l + 2;
-      k := k + 1;
-      n := LNewN;
-      r := LNewR;
-    end;
-  end;
-
-  // Handle remaining buffer
-  if (bufferIdx > 0) and Assigned(CallBack) then
-  begin
-    SetLength(buffer, bufferIdx); // Resize buffer to actual used size before callback
-    CallBack(buffer);
+  case AConstant of
+    TCircleConstant.Tau: Result := 2;
+  else
+    Result := 1; // Pi
   end;
 end;
 
-function Chudnovsky(Places: Integer):BigDecimal;
-// Chudnovsky algorithm to calculate Pi
-// https://en.wikipedia.org/wiki/Chudnovsky_algorithm
+function DigitsToString(Digits: TDigits): string;
 begin
-  // Use +6 internally for calculations
-  var internalPrecision := MaxInt;
-  if Places <= MaxInt - 6 then
-    internalPrecision := Places + 6;
-
-  var lastSum: BigDecimal;
-  var t := BigDecimal.Create(3);
-  var sum := BigDecimal.Create(3);
-  sum.DefaultPrecision := internalPrecision;
-  sum.DefaultRoundingMode := rmFloor;
-  var n := BigInteger.One;
-  var d := BigInteger.Zero;
-  var na: UInt64 := 0;
-  var da: UInt64 := 24;
-  while sum <> lastSum do
-  begin
-    lastSum := sum;
-    n := n + na;
-    na := na + 8;
-    d := d + da;
-    da := da + 32;
-    t := ((t * n) / d);
-    sum := (sum + t).RoundToPrecision(internalPrecision);
-  end;
-  Result := sum.RoundToPrecision(Places);
+  SetLength(Result, Length(Digits));
+  for var idx := Low(Digits) to High(Digits) do
+    Result[idx + 1] := Char(Digits[idx] + Ord('0'));
 end;
 
-function DigitsToString(digits: TDigits): string;
+function InsertDecimalPoint(const ADigits: string): string;
 begin
-  SetLength(Result, Length(digits));
-  for var idx := Low(digits) to High(digits) do
-    Result[idx + 1] := Char(digits[idx] + Ord('0'));
+  Result := ADigits.Insert(1, '.');
 end;
 
 end.

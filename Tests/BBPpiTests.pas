@@ -12,6 +12,8 @@
 ================================================}
 unit BBPpiTests;
 
+{$I TestConfig.inc}
+
 interface
 
 uses
@@ -27,24 +29,41 @@ type
     [TestCaseProvider(TPiHashProvider)]
     procedure HashCheck(const Digits : Integer; const Hash: string);
     [Test]
-    procedure Check1000Digits;
+    procedure CheckPiDigits;
+    [Test]
+    procedure CheckTauDigits;
     [Test]
     procedure CompareCallbackToResult;
+    [Test]
+    procedure CompareTauCallbackToResult;
   end;
 
 implementation
 
 uses
-  IOUtils, BigPi, Hash, BigPiTestsCommon;
+  IOUtils, BigPi, BigPi.BBP, Hash, BigPiTestsCommon;
+
+const
+  // Number of digits validated by the reference-file checks. Kept small while
+  // MINIMALTESTS is defined so the build/test loop stays fast (see TestConfig.inc).
+  CheckDigitCount = {$IFDEF MINIMALTESTS} 100 {$ELSE} 1000 {$ENDIF};
 
 { BBPpiTest }
 
-procedure BBPpiTest.Check1000Digits;
+procedure BBPpiTest.CheckPiDigits;
 begin
-  var calcPi := BBPpi(1000).ToString.Insert(1,'.');
-  var readPi := TFile.ReadAllText(TPath.Combine(TestDataFolder, 'pi-100k.txt'));
+  var calcPi := InsertDecimalPoint(BBPpi(CheckDigitCount).ToString);
+  var readPi := TFile.ReadAllText(TPath.Combine(TestDataFolder, PiReferenceFile));
   for var idx := 1 to Length(calcPi) do
-     Assert.AreEqual(readPi[idx], calcPi[idx], Format('Incorrect digit # %d with BBPpi: %s', [idx, calcPi]));
+     Assert.AreEqual(readPi[idx], calcPi[idx], Format('Incorrect Pi digit # %d with BBPpi: %s', [idx, calcPi]));
+end;
+
+procedure BBPpiTest.CheckTauDigits;
+begin
+  var calcTau := InsertDecimalPoint(BBPpi(TCircleConstant.Tau, CheckDigitCount).ToString);
+  var readTau := TFile.ReadAllText(TPath.Combine(TestDataFolder, TauReferenceFile));
+  for var idx := 1 to Length(calcTau) do
+     Assert.AreEqual(readTau[idx], calcTau[idx], Format('Incorrect Tau digit # %d with BBPpi: %s', [idx, calcTau]));
 end;
 
 procedure BBPpiTest.CompareCallbackToResult;
@@ -59,12 +78,24 @@ begin
   Assert.AreEqual(calcPi, CallBackString);
 end;
 
+procedure BBPpiTest.CompareTauCallbackToResult;
+begin
+  var CallBackString := '';
+  var CallBackStringBuilder: TChunkCallBack := procedure(Chunk: TDigits)
+  begin
+    CallBackString := CallBackString + DigitsToString(Chunk);
+  end;
+
+  var calcTau := BBPpi(TCircleConstant.Tau, 100, CallBackStringBuilder).ToString;
+  Assert.AreEqual(calcTau, CallBackString);
+end;
+
 procedure BBPpiTest.HashCheck(const Digits: Integer; const Hash: string);
 begin
-  if digits > 10000 then 
+  if digits > 10000 then
     Exit;
 
-  var pi := BBPpi(Digits).ToString.Insert(1,'.');
+  var pi := InsertDecimalPoint(BBPpi(Digits).ToString);
   // one more digit for the decimal point
   var expectedLength := Succ(Digits);
   var actualLength := Length(pi);
